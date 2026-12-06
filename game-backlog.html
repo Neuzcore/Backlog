@@ -69,6 +69,65 @@
   .playlist-btn.primary{background:#fbbf24;border-color:#fbbf24;color:var(--bg);}
   .playlist-btn.primary:hover{background:#f59e0b;border-color:#f59e0b;color:var(--bg);}
   .playlist-btn.danger:hover{border-color:var(--red);color:var(--red);}
+  /* ─── Turnier ─── */
+  .tn-modal{max-width:680px;}
+  .tn-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+  .tn-toolbar input,.tn-toolbar select{flex:1 1 140px;min-width:0;}
+  .tn-list{max-height:40vh;overflow-y:auto;display:flex;flex-direction:column;gap:3px;border:1px solid var(--border);border-radius:10px;padding:6px;}
+  .tn-item{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent;user-select:none;-webkit-user-select:none;}
+  .tn-item:hover{background:var(--surface2);}
+  .tn-item.sel{background:rgba(251,191,36,0.10);border-color:rgba(251,191,36,0.45);}
+  .tn-check{width:20px;height:20px;border-radius:5px;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:var(--bg);}
+  .tn-item.sel .tn-check{background:#fbbf24;border-color:#fbbf24;}
+  .tn-thumb{width:30px;height:40px;border-radius:4px;object-fit:cover;background:var(--surface2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px;}
+  .tn-name{flex:1;min-width:0;}
+  .tn-name div:first-child{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tn-sub{font-size:11px;color:var(--muted);}
+  .tn-empty{color:var(--muted);font-size:13px;text-align:center;padding:14px;}
+  .tn-status{font-size:13px;margin:12px 0;padding:10px 12px;border-radius:8px;background:var(--surface2);color:var(--muted);line-height:1.5;}
+  .tn-status b{color:var(--text);}
+  .tn-status.ok{color:var(--green);}
+  .tn-sizes{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+  .tn-size{font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid var(--border);color:var(--muted);}
+  .tn-size.hit{background:var(--green);border-color:var(--green);color:var(--bg);font-weight:700;}
+  #tnStart:disabled{opacity:0.35;cursor:not-allowed;box-shadow:none;}
+  .tn-round{text-align:center;font-family:'Orbitron',sans-serif;font-size:13px;letter-spacing:2px;color:#fbbf24;text-transform:uppercase;}
+  .tn-round-sub{text-align:center;font-size:12px;color:var(--muted);margin:4px 0 10px;}
+  .tn-progress{height:4px;background:var(--surface2);border-radius:2px;overflow:hidden;margin-bottom:16px;}
+  .tn-progress>div{height:100%;background:#fbbf24;transition:width 0.3s;}
+  .tn-duel{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;}
+  .tn-vs{font-family:'Orbitron',sans-serif;font-weight:900;color:var(--muted);font-size:14px;}
+  .tn-card{background:var(--surface2);border:2px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:transform 0.15s,border-color 0.15s,box-shadow 0.15s,opacity 0.2s;display:flex;flex-direction:column;height:100%;}
+  .tn-card:hover{border-color:#fbbf24;transform:translateY(-3px);box-shadow:0 8px 24px rgba(251,191,36,0.18);}
+  .tn-card.picked{border-color:var(--green);box-shadow:0 0 22px rgba(16,185,129,0.45);}
+  .tn-card.lost{opacity:0.3;transform:scale(0.95);}
+  .tn-cover{aspect-ratio:3/4;width:100%;object-fit:cover;display:block;background:var(--bg);}
+  .tn-cover-ph{aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;font-size:40px;background:var(--bg);}
+  .tn-card-body{padding:10px;}
+  .tn-card-title{font-weight:700;font-size:15px;line-height:1.2;}
+  .tn-card-meta{font-size:11px;color:var(--muted);margin-top:4px;}
+  .tn-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;justify-content:center;}
+  .tn-actions .playlist-btn:disabled{opacity:0.35;cursor:not-allowed;}
+  .tn-hint{text-align:center;font-size:11px;color:var(--muted);margin-top:10px;}
+  .tn-bracket{display:flex;gap:14px;overflow-x:auto;padding:12px 2px 10px;margin-top:14px;border-top:1px solid var(--border);}
+  .tn-col{display:flex;flex-direction:column;min-width:150px;max-width:170px;flex-shrink:0;}
+  .tn-col-h{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:6px;}
+  .tn-col-b{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:8px;}
+  .tn-match{border:1px solid var(--border);border-radius:6px;overflow:hidden;font-size:12px;background:var(--surface2);}
+  .tn-match.cur{border-color:#fbbf24;box-shadow:0 0 10px rgba(251,191,36,0.25);}
+  .tn-slot{padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);}
+  .tn-slot+.tn-slot{border-top:1px solid var(--border);}
+  .tn-slot.win{color:var(--text);font-weight:700;background:rgba(16,185,129,0.14);}
+  .tn-slot.lose{text-decoration:line-through;opacity:0.55;}
+  .tn-slot.tbd{font-style:italic;opacity:0.5;}
+  .tn-champ{border:2px solid #fbbf24;border-radius:8px;padding:8px;text-align:center;font-weight:700;color:#fbbf24;font-size:13px;}
+  .tn-winner{text-align:center;}
+  .tn-winner-cover{width:160px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;border:2px solid #fbbf24;box-shadow:0 0 40px rgba(251,191,36,0.35);display:block;margin:0 auto;}
+  .tn-winner-ph{width:160px;aspect-ratio:3/4;border-radius:12px;border:2px solid #fbbf24;display:flex;align-items:center;justify-content:center;font-size:56px;margin:0 auto;background:var(--surface2);}
+  .tn-winner-title{font-family:'Orbitron',sans-serif;font-size:18px;color:#fbbf24;margin-top:14px;letter-spacing:1px;}
+  .tn-note{font-size:13px;color:var(--muted);margin-top:8px;}
+  .tn-note.ok{color:var(--green);}
+  @media(max-width:480px){.tn-duel{gap:6px;}.tn-card-title{font-size:13px;}.tn-vs{font-size:11px;}.tn-card-body{padding:8px;}}
 
   .playlist-grid{display:flex;flex-direction:column;gap:10px;}
   .pl-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;transition:border-color 0.2s;}
@@ -319,7 +378,7 @@
         <label class="hdr-btn" for="csvImportFile" style="background:rgba(124,58,237,0.15);border-color:rgba(124,58,237,0.4);color:#a78bfa;">📋 CSV importieren</label>
         <input type="file" id="csvImportFile" accept=".csv,.txt" style="display:none;">
         <button class="hdr-btn" id="linkIgdbBtn" style="background:rgba(0,212,255,0.12);border-color:rgba(0,212,255,0.35);color:var(--accent);">🔗 IGDB verknüpfen <span id="linkIgdbCount" style="opacity:0.7;font-size:11px;"></span></button>
-        <div style="color:var(--muted);font-size:12px;letter-spacing:1px;">powered by <span class="rawg-badge">IGDB</span> <span style="opacity:0.4;font-size:11px;margin-left:6px;">v1.6.1</span></div>
+        <div style="color:var(--muted);font-size:12px;letter-spacing:1px;">powered by <span class="rawg-badge">IGDB</span> <span style="opacity:0.4;font-size:11px;margin-left:6px;">v1.7.0</span></div>
       </div>
     </div>
   </header>
@@ -530,6 +589,7 @@
       <div class="playlist-actions">
         <button class="playlist-btn primary" id="playlistAddBtn">＋ Spiel</button>
         <button class="playlist-btn" id="playlistRandomBtn">🎲 Zufall</button>
+        <button class="playlist-btn" id="tournamentBtn">🏆 Turnier</button>
         <button class="playlist-btn danger" id="playlistClearBtn">🗑 Leeren</button>
       </div>
     </div>
@@ -759,6 +819,48 @@
   </div>
 </div>
 
+
+<!-- TURNIER -->
+<div class="modal-overlay hidden" id="tournamentModal">
+  <div class="modal tn-modal">
+    <button class="modal-close" id="tnClose" title="Schließen (Fortschritt bleibt gespeichert)">✕</button>
+    <div class="modal-title">🏆 Turnier</div>
+
+    <div id="tnSetup">
+      <p style="color:var(--muted);font-size:12px;margin:-8px 0 12px;line-height:1.5;">Wähle die Spiele aus. In jedem Duell kommt das Spiel weiter, das du lieber spielen willst – der Sieger landet in deiner Playlist.</p>
+      <div class="tn-toolbar">
+        <input type="text" id="tnSearch" placeholder="Suchen…" autocomplete="off">
+        <select id="tnPool">
+          <option value="backlog" selected>Nur Backlog</option>
+          <option value="backlog_playing">Backlog + Aktuell</option>
+          <option value="open">Alle (außer Durchgespielt &amp; Abgebrochen)</option>
+          <option value="everything">Komplette Bibliothek</option>
+          <option value="selected">Nur ausgewählte</option>
+        </select>
+        <select id="tnCat">
+          <option value="">Alle Kategorien</option>
+          <option value="bucket">Bucket List</option>
+          <option value="replay">Wiederspielen</option>
+          <option value="new">Neuerscheinung</option>
+          <option value="__none__">Ohne Kategorie</option>
+        </select>
+      </div>
+      <div class="tn-toolbar" style="margin-bottom:8px;">
+        <button class="playlist-btn" id="tnSelVisible">☑ Sichtbare auswählen</button>
+        <button class="playlist-btn" id="tnSelNone">☐ Auswahl leeren</button>
+      </div>
+      <div class="tn-list" id="tnList"></div>
+      <div class="tn-status" id="tnStatus"></div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-ghost" style="flex:1;" id="tnCancelSetup">Abbrechen</button>
+        <button class="btn btn-gold" style="flex:1;" id="tnStart" disabled>🏆 Turnier starten</button>
+      </div>
+    </div>
+
+    <div id="tnDuel" class="hidden"></div>
+    <div id="tnResult" class="hidden"></div>
+  </div>
+</div>
 
 <!-- IGDB VERKNÜPFEN -->
 <div class="modal-overlay hidden" id="linkModal">
@@ -1000,6 +1102,12 @@ function setCloudStatus(s){
 let activeTab='all',searchQuery='',platformFilter='',genreFilter='',yearFilter='',releaseYearFilter='',sortOrder='az',categoryFilter='';
 // "Als Nächstes" — ordered list of up to 5 games the user plans to play next
 let playlist={slots:5, gameIds:[]};
+// Turnier-Zustand — bewusst hier oben deklariert, weil renderPlaylist() schon beim Start tnUpdateButton() aufruft
+const TN_KEY='gamevault_tournament_v1';
+const TN_SIZES=[4,8,16,32,64,128];
+let tnSel=new Set();
+let tnBusy=false;
+let tnShowBracket=false;
 const PLAYLIST_STORAGE_KEY='gamevault_playlist_v1';
 const PLAYLIST_DEFAULT_POOL='backlog';
 
@@ -1477,6 +1585,7 @@ function renderPlaylist(){
   }
   grid.innerHTML=html;
   syncPlaylistTabCount();
+  tnUpdateButton();
 }
 
 function movePlaylistItem(id,dir){
@@ -1622,6 +1731,367 @@ function runPlaylistRandom(){
   if(activeTab==='playlist')renderPlaylist();
   else render();
 }
+
+// ─── TURNIER ──────────────────────────────────────────────────────────────
+// Stand wird nur lokal gespeichert (pro Gerät). Datenmodell:
+//   entrants: gemischte Startreihenfolge (Länge 4…128, Zweierpotenz)
+//   picks:    Sieger jedes Duells in Spielreihenfolge
+// Alle Runden werden daraus abgeleitet — Rückgängig = letzten Pick entfernen.
+// (Zustandsvariablen stehen oben bei `let playlist` — sonst TDZ beim Start)
+
+function tnLoad(){
+  try{
+    const t=JSON.parse(localStorage.getItem(TN_KEY)||'null');
+    if(t&&Array.isArray(t.entrants)&&TN_SIZES.includes(t.entrants.length)&&Array.isArray(t.picks))return t;
+  }catch(e){}
+  return null;
+}
+function tnSave(t){
+  try{
+    if(t)localStorage.setItem(TN_KEY,JSON.stringify(t));
+    else localStorage.removeItem(TN_KEY);
+  }catch(e){}
+}
+
+function tnCompute(t){
+  const rounds=[t.entrants.slice()];
+  let k=0;
+  while(rounds[rounds.length-1].length>1){
+    const need=rounds[rounds.length-1].length/2;
+    const nx=t.picks.slice(k,k+need);
+    k+=nx.length;
+    rounds.push(nx);
+    if(nx.length<need)break;
+  }
+  const last=rounds[rounds.length-1];
+  const done=last.length===1&&rounds.length>=2&&rounds[rounds.length-2].length===2;
+  let pair=null;
+  if(!done){
+    const parent=rounds[rounds.length-2];
+    const m=last.length;
+    pair={a:parent[2*m],b:parent[2*m+1],round:rounds.length-2,match:m,size:parent.length};
+  }
+  return {rounds,done,champion:done?last[0]:null,pair};
+}
+
+function tnRoundName(size){
+  if(size===2)return'Finale';
+  if(size===4)return'Halbfinale';
+  if(size===8)return'Viertelfinale';
+  if(size===16)return'Achtelfinale';
+  return'Runde der letzten '+size;
+}
+function tnGame(id){return games.find(g=>g.id===id)||null;}
+function tnName(id){const g=tnGame(id);return g?g.title:'(gelöscht)';}
+
+function tnUpdateButton(){
+  const btn=document.getElementById('tournamentBtn');
+  if(!btn)return;
+  const t=tnLoad();
+  if(t&&!t.finished){
+    btn.textContent=`🏆 Turnier fortsetzen (${t.picks.length}/${t.entrants.length-1})`;
+    btn.classList.add('primary');
+  }else{
+    btn.textContent='🏆 Turnier';
+    btn.classList.remove('primary');
+  }
+}
+
+function tnShow(view){
+  ['tnSetup','tnDuel','tnResult'].forEach(v=>document.getElementById(v).classList.toggle('hidden',v!==view));
+}
+
+function openTournament(){
+  const t=tnLoad();
+  document.getElementById('tournamentModal').classList.remove('hidden');
+  if(t&&!t.finished){tnShowBracket=false;tnRenderDuel();return;}
+  if(t&&t.finished){tnRenderResult();return;}
+  tnOpenSetup();
+}
+
+function closeTournament(){
+  document.getElementById('tournamentModal').classList.add('hidden');
+  const t=tnLoad();
+  if(t&&t.finished)tnSave(null); // Ergebnis gesehen → nächstes Mal neu starten
+  tnUpdateButton();
+}
+
+// ── Auswahl ──
+function tnOpenSetup(){
+  document.getElementById('tnSearch').value='';
+  tnShow('tnSetup');
+  tnRenderList();
+}
+
+function tnPoolGames(){
+  const pool=document.getElementById('tnPool').value;
+  const cat=document.getElementById('tnCat').value;
+  const q=document.getElementById('tnSearch').value.toLowerCase().trim();
+  const order={backlog:0,playing:1,wishlist:2,beaten:3,dropped:4};
+  return games.filter(g=>{
+    if(pool==='backlog'&&g.status!=='backlog')return false;
+    if(pool==='backlog_playing'&&g.status!=='backlog'&&g.status!=='playing')return false;
+    if(pool==='open'&&(g.status==='beaten'||g.status==='dropped'))return false;
+    if(pool==='selected'&&!tnSel.has(g.id))return false;
+    if(cat&&(cat==='__none__'?!!g.category:g.category!==cat))return false;
+    if(q&&!(g.title||'').toLowerCase().includes(q))return false;
+    return true;
+  }).sort((a,b)=>(order[a.status]??9)-(order[b.status]??9)||(a.title||'').localeCompare(b.title||'','de'));
+}
+
+function tnRenderList(){
+  // Auswahl von Spielen bereinigen, die inzwischen gelöscht wurden
+  tnSel.forEach(id=>{if(!tnGame(id))tnSel.delete(id);});
+  const list=document.getElementById('tnList');
+  const items=tnPoolGames();
+  if(!items.length){
+    list.innerHTML='<div class="tn-empty">Keine passenden Spiele gefunden.</div>';
+  }else{
+    list.innerHTML=items.map(g=>{
+      const sel=tnSel.has(g.id);
+      const thumb=g.coverUrl?`<img class="tn-thumb" src="${esc(g.coverUrl)}" loading="lazy">`:'<div class="tn-thumb">🎮</div>';
+      return`<div class="tn-item${sel?' sel':''}" data-id="${g.id}">
+        <div class="tn-check">${sel?'✓':''}</div>${thumb}
+        <div class="tn-name"><div>${g.isFavorite?'👑 ':''}${esc(g.title)}</div><div class="tn-sub">${STATUS_LABELS[g.status]||g.status}${g.genre?' · '+esc(g.genre):''}</div></div>
+      </div>`;
+    }).join('');
+  }
+  tnRenderStatus();
+}
+
+function tnRenderStatus(msg){
+  const n=tnSel.size;
+  const el=document.getElementById('tnStatus');
+  const ok=TN_SIZES.includes(n);
+  const pills='<div class="tn-sizes">'+TN_SIZES.map(s=>`<span class="tn-size${s===n?' hit':''}">${s}</span>`).join('')+'</div>';
+  let text;
+  if(msg){
+    text=msg;
+  }else if(ok){
+    const rounds=Math.log2(n);
+    text=`✓ <b>${n}</b> Spiele ausgewählt – ${rounds} Runden, ${n-1} Duelle.`;
+  }else if(n<4){
+    text=`<b>${n}</b> ausgewählt – noch <b>${4-n}</b> für ein Turnier mit 4 Spielen.`;
+  }else{
+    const lower=[...TN_SIZES].reverse().find(s=>s<n);
+    const upper=TN_SIZES.find(s=>s>n);
+    text=`<b>${n}</b> ausgewählt – `+(upper?`noch <b>${upper-n}</b> für ${upper}`:'')+(upper&&lower?' oder ':'')+(lower?`<b>${n-lower}</b> weniger für ${lower}`:'')+'.';
+  }
+  el.innerHTML=text+pills;
+  el.classList.toggle('ok',ok&&!msg);
+  document.getElementById('tnStart').disabled=!ok;
+}
+
+function tnToggle(id){
+  if(tnSel.has(id)){tnSel.delete(id);}
+  else{
+    if(tnSel.size>=128){tnRenderStatus('Maximal <b>128</b> Spiele pro Turnier.');return;}
+    tnSel.add(id);
+  }
+  const row=document.querySelector(`#tnList .tn-item[data-id="${id}"]`);
+  if(row){
+    const sel=tnSel.has(id);
+    row.classList.toggle('sel',sel);
+    row.querySelector('.tn-check').textContent=sel?'✓':'';
+  }
+  if(document.getElementById('tnPool').value==='selected')tnRenderList();
+  else tnRenderStatus();
+}
+
+function tnSelectVisible(){
+  const items=tnPoolGames();
+  let capped=false;
+  for(const g of items){
+    if(tnSel.has(g.id))continue;
+    if(tnSel.size>=128){capped=true;break;}
+    tnSel.add(g.id);
+  }
+  tnRenderList();
+  if(capped)tnRenderStatus('Maximal <b>128</b> Spiele pro Turnier – es wurden nur die ersten übernommen.');
+}
+
+function tnStart(){
+  const ids=[...tnSel].filter(id=>tnGame(id));
+  if(!TN_SIZES.includes(ids.length)){tnRenderStatus();return;}
+  tnSave({entrants:shuffleArray(ids),picks:[],started:Date.now(),finished:false});
+  tnShowBracket=false;
+  tnRenderDuel();
+  tnUpdateButton();
+}
+
+// ── Duell ──
+function tnCardHtml(id,side){
+  const g=tnGame(id);
+  const title=g?g.title:'(gelöscht)';
+  const cover=g&&g.coverUrl
+    ?`<img class="tn-cover" src="${esc(g.coverUrl)}" alt="" onerror="this.outerHTML='<div class=&quot;tn-cover-ph&quot;>🎮</div>'">`
+    :'<div class="tn-cover-ph">🎮</div>';
+  const meta=g?[STATUS_LABELS[g.status],g.genre,(g.platforms||[]).slice(0,2).join(', ')].filter(Boolean).map(esc).join(' · '):'';
+  return`<div class="tn-card" data-pick="${id}" data-side="${side}">${cover}
+    <div class="tn-card-body"><div class="tn-card-title">${g&&g.isFavorite?'👑 ':''}${esc(title)}</div><div class="tn-card-meta">${meta}</div></div></div>`;
+}
+
+function tnRenderDuel(){
+  const t=tnLoad();
+  if(!t){tnOpenSetup();return;}
+  const st=tnCompute(t);
+  if(st.done){tnFinish(t,st);return;}
+  const p=st.pair;
+  const N=t.entrants.length;
+  const totalRounds=Math.log2(N);
+  const pct=Math.round(t.picks.length/(N-1)*100);
+  const el=document.getElementById('tnDuel');
+  el.innerHTML=`
+    <div class="tn-round">${tnRoundName(p.size)}</div>
+    <div class="tn-round-sub">Runde ${p.round+1} von ${totalRounds} · Duell ${p.match+1} von ${p.size/2} · gesamt ${t.picks.length}/${N-1}</div>
+    <div class="tn-progress"><div style="width:${pct}%"></div></div>
+    <div class="tn-duel">${tnCardHtml(p.a,'a')}<div class="tn-vs">VS</div>${tnCardHtml(p.b,'b')}</div>
+    <div class="tn-hint">Tippe auf das Spiel, das du lieber spielen willst.</div>
+    <div class="tn-actions">
+      <button class="playlist-btn" id="tnUndo" ${t.picks.length?'':'disabled'}>↶ Rückgängig</button>
+      <button class="playlist-btn" id="tnBracketBtn">🌳 ${tnShowBracket?'Baum ausblenden':'Turnierbaum'}</button>
+      <button class="playlist-btn" id="tnPause">⏸ Später weiter</button>
+      <button class="playlist-btn danger" id="tnAbort">✕ Abbrechen</button>
+    </div>
+    ${tnShowBracket?tnBracketHtml(t,st):''}`;
+  tnShow('tnDuel');
+  el.querySelectorAll('.tn-card').forEach(c=>c.addEventListener('click',()=>tnPick(parseInt(c.dataset.pick))));
+  document.getElementById('tnUndo').addEventListener('click',tnUndo);
+  document.getElementById('tnBracketBtn').addEventListener('click',()=>{tnShowBracket=!tnShowBracket;tnRenderDuel();});
+  document.getElementById('tnPause').addEventListener('click',closeTournament);
+  document.getElementById('tnAbort').addEventListener('click',tnAbort);
+}
+
+function tnPick(id){
+  if(tnBusy)return;
+  const t=tnLoad();
+  if(!t)return;
+  const st=tnCompute(t);
+  if(st.done||!st.pair||(id!==st.pair.a&&id!==st.pair.b))return;
+  tnBusy=true;
+  document.querySelectorAll('#tnDuel .tn-card').forEach(c=>c.classList.add(parseInt(c.dataset.pick)===id?'picked':'lost'));
+  setTimeout(()=>{
+    t.picks.push(id);
+    tnSave(t);
+    tnBusy=false;
+    tnUpdateButton();
+    tnRenderDuel();
+  },260);
+}
+
+function tnUndo(){
+  const t=tnLoad();
+  if(!t||!t.picks.length||t.finished)return;
+  t.picks.pop();
+  tnSave(t);
+  tnUpdateButton();
+  tnRenderDuel();
+}
+
+function tnAbort(){
+  if(!confirm('Turnier wirklich abbrechen? Der Fortschritt geht verloren.'))return;
+  const t=tnLoad();
+  if(t)t.entrants.forEach(id=>{if(tnGame(id))tnSel.add(id);}); // Auswahl für einen Neustart behalten
+  tnSave(null);
+  tnUpdateButton();
+  tnOpenSetup();
+}
+
+// ── Ergebnis ──
+function tnFinish(t,st){
+  if(!t.finished){
+    t.finished=true;
+    t.champion=st.champion;
+    const g=tnGame(st.champion);
+    if(!g)t.resultNote='Das Siegerspiel wurde inzwischen gelöscht.';
+    else if(playlist.gameIds.includes(g.id))t.resultNote='Steht bereits in deiner Playlist.';
+    else if(playlist.gameIds.length>=playlist.slots)t.resultNote=`Deine Playlist ist voll (${playlist.slots}/${playlist.slots}) – der Sieger wurde nicht übernommen.`;
+    else{
+      playlist.gameIds.push(g.id);
+      save(games);
+      renderPlaylist();
+      t.resultNote=`✓ Auf Platz ${playlist.gameIds.length} deiner Playlist gesetzt.`;
+      t.added=true;
+    }
+    tnSave(t);
+    tnUpdateButton();
+  }
+  tnShowBracket=t.entrants.length<=16;
+  tnRenderResult();
+}
+
+function tnRenderResult(){
+  const t=tnLoad();
+  if(!t||!t.finished){tnOpenSetup();return;}
+  const st=tnCompute(t);
+  const g=tnGame(t.champion);
+  const cover=g&&g.coverUrl?`<img class="tn-winner-cover" src="${esc(g.coverUrl)}" alt="">`:'<div class="tn-winner-ph">🎮</div>';
+  const el=document.getElementById('tnResult');
+  el.innerHTML=`
+    <div class="tn-winner">
+      <div class="tn-round" style="margin-bottom:14px;">🏆 Sieger</div>
+      ${cover}
+      <div class="tn-winner-title">${esc(tnName(t.champion))}</div>
+      <div class="tn-note${t.added?' ok':''}">${esc(t.resultNote||'')}</div>
+    </div>
+    <div class="tn-actions">
+      <button class="playlist-btn" id="tnResBracket">🌳 ${tnShowBracket?'Baum ausblenden':'Turnierbaum'}</button>
+      <button class="playlist-btn" id="tnRestart">↻ Neues Turnier</button>
+      <button class="playlist-btn primary" id="tnDone">Fertig</button>
+    </div>
+    ${tnShowBracket?tnBracketHtml(t,st):''}`;
+  tnShow('tnResult');
+  document.getElementById('tnResBracket').addEventListener('click',()=>{tnShowBracket=!tnShowBracket;tnRenderResult();});
+  document.getElementById('tnDone').addEventListener('click',closeTournament);
+  document.getElementById('tnRestart').addEventListener('click',()=>{
+    t.entrants.forEach(id=>{if(tnGame(id))tnSel.add(id);});
+    tnSave(null);
+    tnUpdateButton();
+    tnOpenSetup();
+  });
+}
+
+// ── Turnierbaum ──
+function tnBracketHtml(t,st){
+  const N=t.entrants.length;
+  const totalRounds=Math.log2(N);
+  const cur=st.pair;
+  let html='<div class="tn-bracket">';
+  for(let r=0;r<totalRounds;r++){
+    const size=N/Math.pow(2,r);
+    const part=st.rounds[r]||[];
+    const win=st.rounds[r+1]||[];
+    html+=`<div class="tn-col"><div class="tn-col-h">${tnRoundName(size)}</div><div class="tn-col-b">`;
+    for(let m=0;m<size/2;m++){
+      const a=part[2*m], b=part[2*m+1], w=win[m];
+      const slot=id=>{
+        if(id===undefined)return'<div class="tn-slot tbd">—</div>';
+        const cls=w===undefined?'':(w===id?' win':' lose');
+        return`<div class="tn-slot${cls}" title="${esc(tnName(id))}">${esc(tnName(id))}</div>`;
+      };
+      const isCur=cur&&cur.round===r&&cur.match===m;
+      html+=`<div class="tn-match${isCur?' cur':''}">${slot(a)}${slot(b)}</div>`;
+    }
+    html+='</div></div>';
+  }
+  html+=`<div class="tn-col"><div class="tn-col-h">Sieger</div><div class="tn-col-b">${st.done?`<div class="tn-champ">🏆 ${esc(tnName(st.champion))}</div>`:'<div class="tn-match"><div class="tn-slot tbd">—</div></div>'}</div></div>`;
+  html+='</div>';
+  return html;
+}
+
+// Tastatur: ← / → wählen, Backspace = rückgängig (nur im Duell)
+document.addEventListener('keydown',e=>{
+  const modal=document.getElementById('tournamentModal');
+  if(!modal||modal.classList.contains('hidden'))return;
+  if(document.getElementById('tnDuel').classList.contains('hidden'))return;
+  const tag=(e.target.tagName||'').toLowerCase();
+  if(tag==='input'||tag==='select'||tag==='textarea')return;
+  const t=tnLoad(); if(!t)return;
+  const st=tnCompute(t); if(!st.pair)return;
+  if(e.key==='ArrowLeft'){e.preventDefault();tnPick(st.pair.a);}
+  else if(e.key==='ArrowRight'){e.preventDefault();tnPick(st.pair.b);}
+  else if(e.key==='Backspace'){e.preventDefault();tnUndo();}
+});
 
 // ─── Auto-clean: remove playlist entries when status changes to dropped/wishlist
 function autoCleanPlaylist(){
@@ -2358,6 +2828,20 @@ document.getElementById('playlistClearBtn').addEventListener('click',()=>clearPl
 document.getElementById('playlistPickSearch').addEventListener('input',e=>renderPlaylistPickList(e.target.value));
 document.getElementById('playlistRandomPool').addEventListener('change',updatePlaylistRandomInfo);
 document.getElementById('playlistRandomConfirm').addEventListener('click',runPlaylistRandom);
+document.getElementById('tournamentBtn').addEventListener('click',openTournament);
+document.getElementById('tnClose').addEventListener('click',closeTournament);
+document.getElementById('tnCancelSetup').addEventListener('click',closeTournament);
+document.getElementById('tnStart').addEventListener('click',tnStart);
+document.getElementById('tnSearch').addEventListener('input',tnRenderList);
+document.getElementById('tnPool').addEventListener('change',tnRenderList);
+document.getElementById('tnCat').addEventListener('change',tnRenderList);
+document.getElementById('tnSelVisible').addEventListener('click',tnSelectVisible);
+document.getElementById('tnSelNone').addEventListener('click',()=>{tnSel.clear();tnRenderList();});
+document.getElementById('tnList').addEventListener('click',e=>{
+  const row=e.target.closest('.tn-item');
+  if(row)tnToggle(parseInt(row.dataset.id));
+});
+tnUpdateButton();
 
 // ─── TERMINE AKTUALISIEREN ────────────────────────────────────────────────
 async function refreshReleaseDates(){
