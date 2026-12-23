@@ -378,7 +378,7 @@
         <label class="hdr-btn" for="csvImportFile" style="background:rgba(124,58,237,0.15);border-color:rgba(124,58,237,0.4);color:#a78bfa;">📋 CSV importieren</label>
         <input type="file" id="csvImportFile" accept=".csv,.txt" style="display:none;">
         <button class="hdr-btn" id="linkIgdbBtn" style="background:rgba(0,212,255,0.12);border-color:rgba(0,212,255,0.35);color:var(--accent);">🔗 IGDB verknüpfen <span id="linkIgdbCount" style="opacity:0.7;font-size:11px;"></span></button>
-        <div style="color:var(--muted);font-size:12px;letter-spacing:1px;">powered by <span class="rawg-badge">IGDB</span> <span style="opacity:0.4;font-size:11px;margin-left:6px;">v1.7.1</span></div>
+        <div style="color:var(--muted);font-size:12px;letter-spacing:1px;">powered by <span class="rawg-badge">IGDB</span> <span style="opacity:0.4;font-size:11px;margin-left:6px;">v1.8.0</span></div>
       </div>
     </div>
   </header>
@@ -1018,68 +1018,212 @@ function savePlaylistLocal(p){
   try{ localStorage.setItem(PLAYLIST_STORAGE_KEY,JSON.stringify(p)); }catch(e){}
 }
 
-// Save = local immediately + cloud (debounced)
+// ─── SYNC ─────────────────────────────────────────────────────────────────
+// Grundsätze (siehe Review Dez. 2026):
+//  • Ungesicherte lokale Änderungen ("dirty") werden NIE vom Cloud-Stand überschrieben.
+//  • Jeder Cloud-Datensatz trägt eine Version "rev". Gespeichert wird mit ?expect=<rev>;
+//    hat inzwischen ein anderes Gerät gespeichert, antwortet der Worker mit 409.
+//  • Haben beide Seiten geändert, wird pro Spiel zusammengeführt (Drei-Wege-Merge
+//    gegen den zuletzt synchronisierten Stand "base"). Nur wenn dasselbe Spiel auf
+//    beiden Geräten unterschiedlich geändert wurde, gewinnt die lokale Fassung.
+const SYNC_META_KEY='gamevault_sync_v1';
+const SYNC_BASE_KEY='gamevault_sync_base_v1';
+let syncMeta=(()=>{
+  try{const m=JSON.parse(localStorage.getItem(SYNC_META_KEY)||'null');if(m&&typeof m==='object')return{rev:typeof m.rev==='number'?m.rev:-1,dirty:!!m.dirty};}catch(e){}
+  return{rev:-1,dirty:false};
+})();
+let syncRunning=null, syncAgain=false, editSeq=0;
+
+function saveSyncMeta(){try{localStorage.setItem(SYNC_META_KEY,JSON.stringify(syncMeta));}catch(e){}}
+function loadSyncBase(){try{return JSON.parse(localStorage.getItem(SYNC_BASE_KEY)||'null');}catch(e){return null;}}
+function saveSyncBase(b){try{localStorage.setItem(SYNC_BASE_KEY,JSON.stringify(b));}catch(e){}}
+
+// Vergleich unabhängig von der Reihenfolge der Felder
+function stableStr(v){
+  if(Array.isArray(v))return'['+v.map(stableStr).join(',')+']';
+  if(v&&typeof v==='object')return'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+stableStr(v[k])).join(',')+'}';
+  return JSON.stringify(v===undefined?null:v);
+}
+function cleanPlaylistObj(p){
+  return{slots:5,gameIds:Array.isArray(p&&p.gameIds)?p.gameIds.filter(id=>typeof id==='number').slice(0,5):[]};
+}
+
+// Drei-Wege-Merge: base = letzter gemeinsamer Stand, local = dieses Gerät, cloud = anderes Gerät
+function mergeLibrary(base,local,cloud){
+  const B=new Map((base&&base.games||[]).map(g=>[g.id,g]));
+  const L=new Map(local.games.map(g=>[g.id,g]));
+  const C=new Map(cloud.games.map(g=>[g.id,g]));
+  const order=[...local.games.map(g=>g.id),...cloud.games.map(g=>g.id).filter(id=>!L.has(id))];
+  const out=[], collide=[];
+  let conflicts=0;
+  for(const id of order){
+    const b=B.get(id), l=L.get(id), c=C.get(id);
+    const sb=b&&stableStr(b), sl=l&&stableStr(l), sc=c&&stableStr(c);
+    if(sl===sc){if(l)out.push(l);continue;}          // gleich (oder beidseitig gelöscht)
+    if(sl===sb){if(c)out.push(c);continue;}          // nur Cloud hat geändert/gelöscht/neu
+    if(sc===sb){if(l)out.push(l);continue;}          // nur lokal geändert/gelöscht/neu
+    if(!b&&l&&c){out.push(c);collide.push(l);continue;} // beide haben ein NEUES Spiel mit gleicher ID angelegt → beide behalten
+    if(!l||!c){out.push(l||c);continue;}             // eine Seite gelöscht, andere geändert: Änderung schlägt Löschung
+    // beide haben dasselbe Spiel geändert → Feld für Feld zusammenführen
+    const merged={}, keys=new Set([...Object.keys(l),...Object.keys(c)]);
+    let clash=false;
+    for(const k of keys){
+      const fb=stableStr(b[k]), fl=stableStr(l[k]), fc=stableStr(c[k]);
+      if(fl===fc||fc===fb){if(l[k]!==undefined)merged[k]=l[k];}
+      else if(fl===fb){if(c[k]!==undefined)merged[k]=c[k];}
+      else{clash=true;if(l[k]!==undefined)merged[k]=l[k];} // dasselbe Feld unterschiedlich geändert: lokal gewinnt
+    }
+    if(clash)conflicts++;
+    out.push(merged);
+  }
+  // Kollidierende lokale Neuzugänge bekommen eine freie ID
+  const idMap=new Map();
+  let maxId=out.reduce((m,g)=>Math.max(m,g.id),0);
+  for(const g of collide){const nid=++maxId;idMap.set(g.id,nid);out.push({...g,id:nid});}
+  // Playlist: gleiche Logik als Ganzes
+  const pb=stableStr(cleanPlaylistObj(base&&base.playlist).gameIds), pl=stableStr(local.playlist.gameIds), pc=stableStr(cleanPlaylistObj(cloud.playlist).gameIds);
+  let pIds=(pl===pc||pc===pb)?local.playlist.gameIds:(pl===pb?cleanPlaylistObj(cloud.playlist).gameIds:local.playlist.gameIds);
+  const ids=new Set(out.map(g=>g.id));
+  pIds=pIds.map(id=>idMap.has(id)?idMap.get(id):id).filter((id,i,a)=>ids.has(id)&&a.indexOf(id)===i).slice(0,5);
+  return{games:out,playlist:{slots:5,gameIds:pIds},conflicts,collisions:collide.length};
+}
+
+function applyLibrary(newGames,newPlaylist){
+  games=newGames;
+  playlist=cleanPlaylistObj(newPlaylist);
+  nextId=games.length?Math.max(...games.map(g=>g.id))+1:1;
+  playlist.gameIds=playlist.gameIds.filter(id=>games.some(g=>g.id===id));
+  autoCleanPlaylist();
+  saveLocal(games);
+  savePlaylistLocal(playlist);
+  render();
+  updateLinkBadge();
+}
+
+// Save = lokal sofort + als "ungesichert" markieren + Cloud verzögert
 function save(g){
   saveLocal(g);
   savePlaylistLocal(playlist);
+  editSeq++;
+  if(!syncMeta.dirty){syncMeta.dirty=true;saveSyncMeta();}
   if(!cloudEnabled) return;
   clearTimeout(saveDebounce);
-  saveDebounce=setTimeout(()=>saveCloud(g),800);
+  saveDebounce=setTimeout(()=>sync(),800);
 }
 
-async function saveCloud(g){
-  if(!cloudEnabled) return;
-  setCloudStatus('saving');
-  try{
-    const res=await fetch(KV_LIBRARY,{
-      method:'PUT',
-      headers:{'Content-Type':'application/json','Authorization':'Bearer '+WORKER_SECRET},
-      body:JSON.stringify({games:g, playlist:playlist}),
-      signal:AbortSignal.timeout(10000),
-    });
-    if(!res.ok) throw new Error('save failed '+res.status);
-    setCloudStatus('ok');
-  }catch(e){
-    setCloudStatus('error');
-  }
+function sync(){
+  if(!cloudEnabled) return Promise.resolve();
+  clearTimeout(saveDebounce);
+  if(syncRunning){syncAgain=true;return syncRunning;}
+  syncRunning=(async()=>{
+    try{
+      do{syncAgain=false;await syncOnce();}while(syncAgain);
+    }finally{syncRunning=null;}
+  })();
+  return syncRunning;
 }
 
-async function loadCloud(){
-  if(!cloudEnabled) return null;
-  setCloudStatus('loading');
-  try{
-    const res=await fetch(KV_LIBRARY,{
-      headers:{'Authorization':'Bearer '+WORKER_SECRET},
-      signal:AbortSignal.timeout(10000),
-    });
-    // 404 = key does not exist yet (empty cloud)
-    if(res.status===404){
+async function syncOnce(){
+  const auth={'Authorization':'Bearer '+WORKER_SECRET};
+  setCloudStatus(syncMeta.dirty?'saving':'loading');
+  for(let attempt=0;attempt<4;attempt++){
+    // 1) aktuellen Cloud-Stand holen
+    let cloud=null, cloudRev=0, exists=false;
+    try{
+      const res=await fetch(KV_LIBRARY,{headers:auth,cache:'no-store',signal:AbortSignal.timeout(10000)});
+      if(res.status!==404){
+        if(!res.ok)throw new Error('load '+res.status);
+        const rec=await res.json();
+        const cg=Array.isArray(rec)?rec:(Array.isArray(rec&&rec.games)?rec.games:null);
+        if(cg&&cg.length){
+          exists=true;
+          cloud={games:migrate(cg),playlist:cleanPlaylistObj(rec&&rec.playlist)};
+        }
+        cloudRev=rec&&typeof rec.rev==='number'?rec.rev:0;
+      }
+    }catch(e){setCloudStatus('error');return;}
+
+    const base=loadSyncBase();
+
+    // 2) keine lokalen Änderungen → Cloud übernehmen
+    if(!syncMeta.dirty&&exists){
+      if(stableStr(cloud.games)!==stableStr(games)||stableStr(cloud.playlist.gameIds)!==stableStr(playlist.gameIds)){
+        applyLibrary(cloud.games,cloud.playlist);
+      }
+      saveSyncBase({games:cloud.games,playlist:cloud.playlist});
+      syncMeta.rev=cloudRev;saveSyncMeta();
       setCloudStatus('ok');
-      if(games && games.length){ saveCloud(games); }
-      return null;
+      return;
     }
-    if(!res.ok) throw new Error('load failed '+res.status);
-    // Worker returns the stored data directly (no .record wrapper)
-    const record=await res.json();
-    // Support both shapes: bare games array (initial migration) and {games, playlist}
-    const cloudGames=Array.isArray(record)?record:(Array.isArray(record?.games)?record.games:null);
-    // Pull playlist if present
-    if(record && record.playlist && typeof record.playlist==='object'){
-      const p=record.playlist;
-      playlist={slots:5, gameIds:Array.isArray(p.gameIds)?p.gameIds.slice(0,5):[]};
-      savePlaylistLocal(playlist);
+    if(!exists&&!games.length){setCloudStatus('ok');return;}
+
+    // 3) lokale Änderungen: hat sich die Cloud seit dem letzten Abgleich verändert? → zusammenführen
+    if(exists&&(!base||stableStr(cloud.games)!==stableStr(base.games)||stableStr(cloud.playlist.gameIds)!==stableStr(cleanPlaylistObj(base.playlist).gameIds))){
+      const m=mergeLibrary(base,{games,playlist},cloud);
+      applyLibrary(m.games,m.playlist);
+      if(m.conflicts||m.collisions)notifySync(m);
     }
-    setCloudStatus('ok');
-    if(cloudGames && cloudGames.length){
-      return migrate(cloudGames);
-    }
-    // Cloud is empty → push current local data up so it isn't lost
-    if(games && games.length){ saveCloud(games); }
-    return null;
-  }catch(e){
-    setCloudStatus('error');
-    return null;
+
+    // 4) hochladen — nur wenn die Cloud noch auf cloudRev steht
+    const seq=editSeq;
+    const upload={games,playlist,rev:cloudRev+1};
+    try{
+      const res=await fetch(KV_LIBRARY+'?expect='+cloudRev,{
+        method:'PUT',
+        headers:{...auth,'Content-Type':'application/json'},
+        body:JSON.stringify(upload),
+        signal:AbortSignal.timeout(10000),
+      });
+      if(res.status===409)continue; // anderes Gerät war schneller → neu holen & zusammenführen
+      if(!res.ok)throw new Error('save '+res.status);
+    }catch(e){setCloudStatus('error');return;}
+    saveSyncBase({games:upload.games,playlist:upload.playlist});
+    syncMeta.rev=upload.rev;
+    if(editSeq===seq)syncMeta.dirty=false; else syncAgain=true; // während des Uploads weiter bearbeitet
+    saveSyncMeta();
+    setCloudStatus(syncMeta.dirty?'saving':'ok');
+    return;
   }
+  setCloudStatus('error');
+}
+
+// Beim Verlassen der App ungesicherte Änderungen sofort senden.
+// Klappt das nicht, bleibt "dirty" gesetzt und der nächste Start holt es nach.
+function flushSync(){
+  if(!cloudEnabled||!syncMeta.dirty||syncRunning)return;
+  clearTimeout(saveDebounce);
+  const expect=syncMeta.rev<0?0:syncMeta.rev;
+  const base=loadSyncBase();
+  // Nur blind hochladen, wenn wir den letzten Stand kennen; sonst erledigt das der nächste Sync mit Merge
+  if(!base)return;
+  const seq=editSeq;
+  const upload={games,playlist,rev:expect+1};
+  const body=JSON.stringify(upload);
+  const opts={method:'PUT',headers:{'Authorization':'Bearer '+WORKER_SECRET,'Content-Type':'application/json'},body};
+  if(body.length<60000)opts.keepalive=true; // Browser-Limit für keepalive: 64 KB
+  fetch(KV_LIBRARY+'?expect='+expect,opts).then(res=>{
+    if(!res.ok)return;
+    saveSyncBase({games:upload.games,playlist:upload.playlist});
+    syncMeta.rev=upload.rev;
+    if(editSeq===seq)syncMeta.dirty=false;
+    saveSyncMeta();
+    setCloudStatus(syncMeta.dirty?'saving':'ok');
+  }).catch(()=>{});
+}
+
+function notifySync(m){
+  const parts=[];
+  if(m.conflicts)parts.push(`${m.conflicts} ${m.conflicts===1?'Spiel wurde':'Spiele wurden'} auf zwei Geräten an derselben Stelle unterschiedlich geändert – dort wurde die Fassung von diesem Gerät behalten.`);
+  if(m.collisions)parts.push(`${m.collisions} gleichzeitig neu angelegte${m.collisions===1?'s Spiel':' Spiele'} wurden beide übernommen.`);
+  let el=document.getElementById('syncNotice');
+  if(!el){
+    el=document.createElement('div');el.id='syncNotice';
+    el.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:500;max-width:min(520px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--accent3);color:var(--text);border-radius:10px;padding:12px 16px;font-size:13px;line-height:1.5;box-shadow:0 8px 30px rgba(0,0,0,0.5);cursor:pointer;';
+    el.addEventListener('click',()=>el.remove());
+    document.body.appendChild(el);
+  }
+  el.textContent='☁ Zusammengeführt: '+parts.join(' ');
+  clearTimeout(el._t);el._t=setTimeout(()=>el.remove(),9000);
 }
 
 function setCloudStatus(s){
@@ -2706,7 +2850,7 @@ document.getElementById('saveCloudCreds').addEventListener('click',async()=>{
   msg.style.color='var(--accent3)';msg.textContent='Teste Verbindung…';
   // temporarily apply and test
   saveCloudCreds(secret);
-  const cloud=await loadCloud();
+  await sync();
   if(cloudStatus==='error'){
     msg.style.color='var(--red)';
     msg.textContent='❌ Verbindung fehlgeschlagen. Bitte Secret prüfen.';
@@ -2714,18 +2858,6 @@ document.getElementById('saveCloudCreds').addEventListener('click',async()=>{
   }
   msg.style.color='var(--green)';
   msg.textContent='✅ Verbunden! Daten werden synchronisiert.';
-  if(cloud){
-    games=cloud;
-    nextId=games.length?Math.max(...games.map(g=>g.id))+1:1;
-    playlist.gameIds=playlist.gameIds.filter(id=>games.some(g=>g.id===id));
-    autoCleanPlaylist();
-    saveLocal(games);
-    savePlaylistLocal(playlist);
-    render();
-  }else{
-    // cloud empty → push local up
-    saveCloud(games);
-  }
   setTimeout(closeCloudModal,1200);
 });
 
@@ -3038,48 +3170,24 @@ updateLinkBadge();
 loadCloudCreds(); // try to restore saved credentials
 
 if(cloudEnabled){
-  // pull from cloud and refresh
-  (async()=>{
-    const cloud=await loadCloud();
-    if(cloud){
-      games=cloud;
-      nextId=games.length?Math.max(...games.map(g=>g.id))+1:1;
-      // playlist may have been updated by loadCloud; clean stale ids
-      playlist.gameIds=playlist.gameIds.filter(id=>games.some(g=>g.id===id));
-      autoCleanPlaylist();
-      saveLocal(games);
-      savePlaylistLocal(playlist);
-      render();
-      updateLinkBadge();
-    }
-  })();
+  sync();
 }else{
   setCloudStatus('notset');
 }
 
-// re-sync from cloud when tab becomes visible again (e.g. switching from phone to PC)
+// Wieder sichtbar → abgleichen (lädt nur, wenn keine ungesicherten Änderungen da sind,
+// sonst wird zusammengeführt). Verlassen → ungesicherte Änderungen sofort senden.
 document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='visible' && cloudEnabled){
-    (async()=>{
-      const cloud=await loadCloud();
-      if(cloud){
-        games=cloud;
-        nextId=games.length?Math.max(...games.map(g=>g.id))+1:1;
-        playlist.gameIds=playlist.gameIds.filter(id=>games.some(g=>g.id===id));
-        autoCleanPlaylist();
-        saveLocal(games);
-        savePlaylistLocal(playlist);
-        render();
-        updateLinkBadge();
-      }
-    })();
-  }
+  if(document.visibilityState==='visible')sync();
+  else flushSync();
 });
+window.addEventListener('pagehide',flushSync);
+window.addEventListener('online',()=>sync());
 
 // ─── PWA SERVICE WORKER ───────────────────────────────────────────────────
 // APP_VERSION: increment this number every time you upload a new version to GitHub.
 // This forces Firefox (and all browsers) to fetch the new sw.js and clear the old cache.
-const APP_VERSION = '1.7.1';
+const APP_VERSION = '1.8.0';
 
 if('serviceWorker' in navigator){
   window.addEventListener('load', async ()=>{
