@@ -1,11 +1,11 @@
 // Neuzcores Gaming Backlog — Service Worker
 // Bump this version alongside APP_VERSION in game-backlog.html on every update
-const CACHE = 'gaming-backlog-v1.8.1';
+const CACHE = 'gaming-backlog-v1.9.0';
 const ASSETS = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  'https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600&display=swap'
+  'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap'
 ];
 
 // Install: pre-cache static assets (NOT the HTML — we want that fresh)

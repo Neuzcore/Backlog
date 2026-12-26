@@ -1,13 +1,13 @@
 {
-  "name": "Neuzcores Gaming Backlog",
-  "short_name": "Gaming Backlog",
-  "description": "Persönliche Videospiel-Backlog-Verwaltung mit IGDB-Suche und Cloud-Sync",
+  "name": "Neuzcore's Gaming Bibliothek",
+  "short_name": "Gaming Bibliothek",
+  "description": "Persönliche Spielebibliothek mit IGDB-Suche und Cloud-Sync",
   "start_url": "./game-backlog.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#080b14",
-  "theme_color": "#080b14",
+  "background_color": "#0e0e11",
+  "theme_color": "#0e0e11",
   "icons": [
     {
       "src": "icon-192.png",
