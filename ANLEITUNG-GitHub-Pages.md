@@ -1,6 +1,6 @@
 # Neuzcore's Gaming Bibliothek – Aufbau & Updates
 
-Stand: v1.9.0 (Dezember 2026)
+Stand: v1.10.0 (Dezember 2026)
 
 ## Aufbau
 
@@ -28,7 +28,7 @@ Cloudflare hochgeladen.
 ## Neues Gerät einrichten
 
 1. App-Adresse öffnen.
-2. Oben rechts auf den Cloud-Status tippen und das Worker-Secret eintragen.
+2. Oben rechts auf die Wolke tippen und das Worker-Secret eintragen.
 3. Die Bibliothek wird aus der Cloud geladen.
 4. Installieren: Android/Chrome über das Menü „App installieren“,
    iPhone/Safari über Teilen → „Zum Home-Bildschirm“.
@@ -37,13 +37,13 @@ Cloudflare hochgeladen.
 
 **App (`game-backlog.html`, `sw.js`):**
 1. Im Repository über **Add file → Upload files** hochladen, **Commit changes**.
-2. Nach 1–2 Minuten ist die neue Version live; die Versionsnummer steht neben
-   dem IGDB-Badge im Header.
+2. Nach 1–2 Minuten ist die neue Version live; die Versionsnummer steht unten
+   im Menü (☰ oben rechts).
 3. Die App lädt das Update beim nächsten Öffnen selbst. Falls nicht: App
    komplett schließen und neu öffnen.
 
-Bei jeder Änderung werden drei Stellen gemeinsam hochgezählt: die sichtbare
-Versionsnummer und `APP_VERSION` in `game-backlog.html` sowie `CACHE` in `sw.js`.
+Bei jeder Änderung werden drei Stellen gemeinsam hochgezählt: die Versionsnummer
+im Menü und `APP_VERSION` in `game-backlog.html` sowie `CACHE` in `sw.js`.
 
 **Worker (`worker.js`):**
 ```
@@ -70,8 +70,8 @@ wrangler secret put IGDB_CLIENT_SECRET
 
 ## Bei Problemen
 
-- **Cloud-Status „⚠ Offline (nur lokal)“:** Netz prüfen; Änderungen gehen nicht verloren.
+- **Wolke mit rotem Punkt / „⚠ Offline (nur lokal)“ im Menü:** Netz prüfen; Änderungen gehen nicht verloren.
 - **Suche findet nichts:** Cloud-Verbindung prüfen (die Suche läuft über den Worker).
 - **Alte Version wird angezeigt:** App schließen und neu öffnen; Versionsnummer
-  im Header vergleichen.
-- **Notfall:** „⬇ Backup exportieren“ (JSON) und „⬆ Backup importieren“.
+  im Menü vergleichen.
+- **Notfall:** Menü (☰) → „⬇ Backup exportieren“ (JSON) bzw. „⬆ Backup importieren“.
