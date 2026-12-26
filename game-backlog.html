@@ -111,7 +111,6 @@
   .tn-status{font-size:13px;margin:12px 0;padding:10px 12px;border-radius:8px;background:var(--surface2);color:var(--muted);line-height:1.5;}
   .tn-status b{color:var(--text);}
   .tn-status.ok{color:var(--green);}
-  .tn-sizes{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
   .tn-size{font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid var(--border);color:var(--muted);}
   .tn-size.hit{background:var(--green);border-color:var(--green);color:var(--bg);font-weight:700;}
   #tnStart:disabled{opacity:0.35;cursor:not-allowed;box-shadow:none;}
@@ -446,7 +445,7 @@
         <label class="menu-item" for="csvImportFile"><span>📋 Spieleliste aus CSV importieren</span></label>
         <input type="file" id="csvImportFile" accept=".csv,.txt" style="display:none;">
       </div>
-      <div class="menu-foot">powered by <span class="igdb-badge">IGDB</span> <span class="menu-version">v1.10.1</span></div>
+      <div class="menu-foot">powered by <span class="igdb-badge">IGDB</span> <span class="menu-version">v1.10.2</span></div>
     </div>
   </div>
 
@@ -1298,7 +1297,7 @@ let playlist={slots:5, gameIds:[]};
 let lastLibraryTab='all'; // für die Navigation unten
 // Turnier-Zustand — bewusst hier oben deklariert, weil renderPlaylist() schon beim Start tnUpdateButton() aufruft
 const TN_KEY='gamevault_tournament_v1';
-const TN_SIZES=[4,8,16,32,64,128];
+const TN_MAX=512; // beliebige Anzahl; fehlende Plätze werden zu Freilosen
 let tnSel=new Set();
 let tnBusy=false;
 let tnShowBracket=false;
@@ -1929,7 +1928,8 @@ function runPlaylistRandom(){
 
 // ─── TURNIER ──────────────────────────────────────────────────────────────
 // Stand wird nur lokal gespeichert (pro Gerät). Datenmodell:
-//   entrants: gemischte Startreihenfolge (Länge 4…128, Zweierpotenz)
+//   entrants: gemischte Startreihenfolge, Länge = Zweierpotenz; null = Freilos
+//             (ein Freilos steht nie gegen ein anderes, Gegner kommt kampflos weiter)
 //   picks:    Sieger jedes Duells in Spielreihenfolge
 // Alle Runden werden daraus abgeleitet — Rückgängig = letzten Pick entfernen.
 // (Zustandsvariablen stehen oben bei `let playlist` — sonst TDZ beim Start)
@@ -1937,7 +1937,7 @@ function runPlaylistRandom(){
 function tnLoad(){
   try{
     const t=JSON.parse(localStorage.getItem(TN_KEY)||'null');
-    if(t&&Array.isArray(t.entrants)&&TN_SIZES.includes(t.entrants.length)&&Array.isArray(t.picks))return t;
+    if(t&&Array.isArray(t.entrants)&&tnIsPow2(t.entrants.length)&&t.entrants.filter(x=>x!=null).length>=2&&Array.isArray(t.picks))return t;
   }catch(e){}
   return null;
 }
@@ -1948,24 +1948,35 @@ function tnSave(t){
   }catch(e){}
 }
 
+function tnIsPow2(n){return n>=2&&n<=1024&&(n&(n-1))===0;}
+function tnRealCount(t){return t.entrants.filter(x=>x!=null).length;}
+function tnBuildEntrants(ids){
+  const sh=shuffleArray(ids.slice()), n=sh.length;
+  let size=2; while(size<n)size*=2;
+  const pairs=size/2, byes=size-n;
+  // Freilose gleichmäßig über das Feld verteilen, höchstens eins pro Duell
+  const byeAt=new Set(); for(let k=0;k<byes;k++)byeAt.add(Math.floor(k*pairs/byes));
+  const out=[]; let i=0;
+  for(let p=0;p<pairs;p++){out.push(sh[i++]);out.push(byeAt.has(p)?null:sh[i++]);}
+  return out;
+}
+
 function tnCompute(t){
   const rounds=[t.entrants.slice()];
-  let k=0;
-  while(rounds[rounds.length-1].length>1){
-    const need=rounds[rounds.length-1].length/2;
-    const nx=t.picks.slice(k,k+need);
-    k+=nx.length;
+  let k=0, pair=null;
+  while(rounds[rounds.length-1].length>1&&!pair){
+    const prev=rounds[rounds.length-1], nx=[];
+    for(let m=0;m<prev.length/2;m++){
+      const a=prev[2*m], b=prev[2*m+1];
+      if(a==null||b==null){nx.push(a==null?b:a);continue;} // Freilos: kampflos weiter
+      if(k<t.picks.length){nx.push(t.picks[k++]);continue;}
+      pair={a,b,round:rounds.length-1,match:m,size:prev.length};
+      break;
+    }
     rounds.push(nx);
-    if(nx.length<need)break;
   }
   const last=rounds[rounds.length-1];
-  const done=last.length===1&&rounds.length>=2&&rounds[rounds.length-2].length===2;
-  let pair=null;
-  if(!done){
-    const parent=rounds[rounds.length-2];
-    const m=last.length;
-    pair={a:parent[2*m],b:parent[2*m+1],round:rounds.length-2,match:m,size:parent.length};
-  }
+  const done=!pair&&last.length===1;
   return {rounds,done,champion:done?last[0]:null,pair};
 }
 
@@ -1984,7 +1995,7 @@ function tnUpdateButton(){
   if(!btn)return;
   const t=tnLoad();
   if(t&&!t.finished){
-    btn.textContent=`🏆 Turnier fortsetzen (${t.picks.length}/${t.entrants.length-1})`;
+    btn.textContent=`🏆 Turnier fortsetzen (${t.picks.length}/${tnRealCount(t)-1})`;
     btn.classList.add('primary');
   }else{
     btn.textContent='🏆 Turnier';
@@ -2057,22 +2068,19 @@ function tnRenderList(){
 function tnRenderStatus(msg){
   const n=tnSel.size;
   const el=document.getElementById('tnStatus');
-  const ok=TN_SIZES.includes(n);
-  const pills='<div class="tn-sizes">'+TN_SIZES.map(s=>`<span class="tn-size${s===n?' hit':''}">${s}</span>`).join('')+'</div>';
+  const ok=n>=2&&n<=TN_MAX;
   let text;
   if(msg){
     text=msg;
-  }else if(ok){
-    const rounds=Math.log2(n);
-    text=`✓ <b>${n}</b> Spiele ausgewählt – ${rounds} Runden, ${n-1} Duelle.`;
-  }else if(n<4){
-    text=`<b>${n}</b> ausgewählt – noch <b>${4-n}</b> für ein Turnier mit 4 Spielen.`;
+  }else if(n<2){
+    text=`<b>${n}</b> ausgewählt – mindestens <b>2</b> Spiele für ein Turnier.`;
   }else{
-    const lower=[...TN_SIZES].reverse().find(s=>s<n);
-    const upper=TN_SIZES.find(s=>s>n);
-    text=`<b>${n}</b> ausgewählt – `+(upper?`noch <b>${upper-n}</b> für ${upper}`:'')+(upper&&lower?' oder ':'')+(lower?`<b>${n-lower}</b> weniger für ${lower}`:'')+'.';
+    let size=2; while(size<n)size*=2;
+    const rounds=Math.log2(size), byes=size-n;
+    text=`✓ <b>${n}</b> Spiele ausgewählt – ${rounds} ${rounds===1?'Runde':'Runden'}, ${n-1} Duelle.`;
+    if(byes)text+=`<br><span style="opacity:0.8">${byes} ${byes===1?'Spiel kommt':'Spiele kommen'} per Freilos direkt in die zweite Runde.</span>`;
   }
-  el.innerHTML=text+pills;
+  el.innerHTML=text;
   el.classList.toggle('ok',ok&&!msg);
   document.getElementById('tnStart').disabled=!ok;
 }
@@ -2080,7 +2088,7 @@ function tnRenderStatus(msg){
 function tnToggle(id){
   if(tnSel.has(id)){tnSel.delete(id);}
   else{
-    if(tnSel.size>=128){tnRenderStatus('Maximal <b>128</b> Spiele pro Turnier.');return;}
+    if(tnSel.size>=TN_MAX){tnRenderStatus(`Maximal <b>${TN_MAX}</b> Spiele pro Turnier.`);return;}
     tnSel.add(id);
   }
   const row=document.querySelector(`#tnList .tn-item[data-id="${id}"]`);
@@ -2098,17 +2106,17 @@ function tnSelectVisible(){
   let capped=false;
   for(const g of items){
     if(tnSel.has(g.id))continue;
-    if(tnSel.size>=128){capped=true;break;}
+    if(tnSel.size>=TN_MAX){capped=true;break;}
     tnSel.add(g.id);
   }
   tnRenderList();
-  if(capped)tnRenderStatus('Maximal <b>128</b> Spiele pro Turnier – es wurden nur die ersten übernommen.');
+  if(capped)tnRenderStatus(`Maximal <b>${TN_MAX}</b> Spiele pro Turnier – es wurden nur die ersten übernommen.`);
 }
 
 function tnStart(){
   const ids=[...tnSel].filter(id=>tnGame(id));
-  if(!TN_SIZES.includes(ids.length)){tnRenderStatus();return;}
-  tnSave({entrants:shuffleArray(ids),picks:[],started:Date.now(),finished:false});
+  if(ids.length<2||ids.length>TN_MAX){tnRenderStatus();return;}
+  tnSave({entrants:tnBuildEntrants(ids),picks:[],started:Date.now(),finished:false});
   tnShowBracket=false;
   tnRenderDuel();
   tnUpdateButton();
@@ -2132,13 +2140,21 @@ function tnRenderDuel(){
   const st=tnCompute(t);
   if(st.done){tnFinish(t,st);return;}
   const p=st.pair;
-  const N=t.entrants.length;
+  const N=t.entrants.length, total=tnRealCount(t)-1;
   const totalRounds=Math.log2(N);
-  const pct=Math.round(t.picks.length/(N-1)*100);
+  const pct=Math.round(t.picks.length/total*100);
+  // Duelle der Runde ohne Freilose zählen
+  const roundSlots=st.rounds[p.round];
+  let inRound=0, before=0;
+  for(let m=0;m<p.size/2;m++){
+    if(roundSlots[2*m]==null||roundSlots[2*m+1]==null)continue;
+    inRound++; if(m<p.match)before++;
+  }
+  const hasByes=p.round===0&&inRound<p.size/2;
   const el=document.getElementById('tnDuel');
   el.innerHTML=`
-    <div class="tn-round">${tnRoundName(p.size)}</div>
-    <div class="tn-round-sub">Runde ${p.round+1} von ${totalRounds} · Duell ${p.match+1} von ${p.size/2} · gesamt ${t.picks.length}/${N-1}</div>
+    <div class="tn-round">${hasByes?'Erste Runde':tnRoundName(p.size)}</div>
+    <div class="tn-round-sub">Runde ${p.round+1} von ${totalRounds} · Duell ${before+1} von ${inRound} · gesamt ${t.picks.length}/${total}</div>
     <div class="tn-progress"><div style="width:${pct}%"></div></div>
     <div class="tn-duel">${tnCardHtml(p.a,'a')}<div class="tn-vs">VS</div>${tnCardHtml(p.b,'b')}</div>
     <div class="tn-hint">Tippe auf das Spiel, das du lieber spielen willst.</div>
@@ -2256,11 +2272,13 @@ function tnBracketHtml(t,st){
     const size=N/Math.pow(2,r);
     const part=st.rounds[r]||[];
     const win=st.rounds[r+1]||[];
-    html+=`<div class="tn-col"><div class="tn-col-h">${tnRoundName(size)}</div><div class="tn-col-b">`;
+    const colName=(r===0&&t.entrants.includes(null))?'Erste Runde':tnRoundName(size);
+    html+=`<div class="tn-col"><div class="tn-col-h">${colName}</div><div class="tn-col-b">`;
     for(let m=0;m<size/2;m++){
       const a=part[2*m], b=part[2*m+1], w=win[m];
       const slot=id=>{
         if(id===undefined)return'<div class="tn-slot tbd">—</div>';
+        if(id===null)return'<div class="tn-slot tbd">Freilos</div>';
         const cls=w===undefined?'':(w===id?' win':' lose');
         return`<div class="tn-slot${cls}" title="${esc(tnName(id))}">${esc(tnName(id))}</div>`;
       };
@@ -3279,7 +3297,7 @@ window.addEventListener('online',()=>sync());
 // ─── PWA SERVICE WORKER ───────────────────────────────────────────────────
 // APP_VERSION: increment this number every time you upload a new version to GitHub.
 // This forces Firefox (and all browsers) to fetch the new sw.js and clear the old cache.
-const APP_VERSION = '1.10.1';
+const APP_VERSION = '1.10.2';
 
 if('serviceWorker' in navigator){
   window.addEventListener('load', async ()=>{
