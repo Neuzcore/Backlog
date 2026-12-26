@@ -70,18 +70,11 @@
   .stat-chip.wishlist .num{color:#94a3b8;}
 
   /* TABS */
-  .tabs{display:flex;gap:3px;margin-bottom:12px;background:var(--surface);padding:4px;border-radius:10px;border:1px solid var(--border);overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;scrollbar-width:none;}
+  .tabs{display:flex;gap:20px;margin:0 -20px 12px;padding:0 20px;background:var(--bg);border-bottom:1px solid #23232b;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;scrollbar-width:none;position:sticky;top:0;z-index:30;}
   .tabs::-webkit-scrollbar{display:none;}
-  .tab{padding:8px 20px;border-radius:7px;border:none;background:transparent;color:var(--muted);font-family:'Inter',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:all 0.2s;letter-spacing:0.5px;}
+  .tab{flex-shrink:0;height:46px;padding:0;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--muted);font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:color 0.15s,border-color 0.15s;display:flex;align-items:center;white-space:nowrap;}
   .tab:hover{color:var(--text);}
-  /* active tab uses its status colour */
-  .tab.active{background:var(--accent);color:var(--bg);}
-  .tab.active[data-tab="playing"]{background:#fb923c;color:var(--bg);}
-  .tab.active[data-tab="beaten"]{background:var(--green);color:var(--bg);}
-  .tab.active[data-tab="backlog"]{background:#a78bfa;color:var(--bg);}
-  .tab.active[data-tab="wishlist"]{background:#94a3b8;color:var(--bg);}
-  .tab.active[data-tab="dropped"]{background:var(--red);color:var(--bg);}
-  .tab.active[data-tab="playlist"]{background:#fbbf24;color:var(--bg);}
+  .tab.active{color:var(--text);border-bottom-color:var(--accent);}
 
   /* PLAYLIST SECTION */
   .playlist-section{margin-bottom:24px;}
@@ -150,6 +143,7 @@
   .tn-winner-title{font-family:'Space Grotesk',sans-serif;font-size:18px;color:#fbbf24;margin-top:14px;letter-spacing:1px;}
   .tn-note{font-size:13px;color:var(--muted);margin-top:8px;}
   .tn-note.ok{color:var(--green);}
+  @media(max-width:480px){.game-tile-title{font-size:12px;}.game-tile-footer{padding:24px 7px 7px;}.game-tile-label{font-size:9px;padding:0 6px;height:18px;}}
   @media(max-width:480px){.tn-duel{gap:6px;}.tn-card-title{font-size:13px;}.tn-vs{font-size:11px;}.tn-card-body{padding:8px;}}
 
   .playlist-grid{display:flex;flex-direction:column;gap:10px;}
@@ -202,21 +196,46 @@
   .btn-ghost{background:var(--surface);color:var(--text);border:1px solid var(--border);}
   .btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
 
+
+  /* ─── Startseite (Etappe 3) ─── */
+  .home{margin:4px 0 6px;}
+  .home-block{margin-bottom:18px;}
+  .home-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:10px;}
+  .home-h b{color:var(--teal);font-weight:600;}
+  .home-link{border:0;background:transparent;color:var(--teal);font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;padding:6px 0;}
+  .now-row{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding:0 20px;margin:0 -20px;padding:0 20px;}
+  .now-row::-webkit-scrollbar{display:none;}
+  .now-card{flex:0 0 300px;max-width:calc(100vw - 72px);height:148px;display:flex;border-radius:18px;background:var(--surface);border:1px solid var(--border);overflow:hidden;cursor:pointer;scroll-snap-align:start;text-align:left;padding:0;color:inherit;font-family:inherit;}
+  .now-card:hover{border-color:var(--muted);}
+  .now-cover{width:106px;flex-shrink:0;object-fit:cover;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:30px;}
+  .now-body{flex:1;min-width:0;padding:14px 14px 14px 16px;display:flex;flex-direction:column;gap:5px;}
+  .now-label{align-self:flex-start;font-size:11px;font-weight:600;color:#fdba74;background:rgba(251,146,60,0.14);border-radius:11px;padding:3px 8px;}
+  .now-title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .now-meta{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .now-notes{font-size:12px;color:#c4c4cc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .pl-strip{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;}
+  .pl-strip::-webkit-scrollbar{display:none;}
+  .pl-slot{width:64px;height:88px;flex-shrink:0;border-radius:10px;overflow:hidden;cursor:pointer;position:relative;background:var(--surface2);border:0;padding:0;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--muted);}
+  .pl-slot img{width:100%;height:100%;object-fit:cover;display:block;}
+  .pl-slot-empty{background:transparent;border:1.5px dashed #3a3a44;font-size:18px;}
+  .pl-slot-empty:hover{border-color:var(--muted);color:var(--text);}
+  .pl-slot-num{position:absolute;left:4px;bottom:4px;min-width:16px;height:16px;border-radius:8px;background:rgba(14,14,17,0.85);color:#fbbf24;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 3px;}
+
   /* GAME GRID (Kacheldesign) */
   .game-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;}
-  @media(max-width:480px){.game-list{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;}}
+  @media(max-width:480px){.game-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}}
 
   .game-card{
     background:var(--surface);border:1px solid var(--border);border-radius:12px;
     overflow:hidden;cursor:pointer;transition:transform 0.18s,border-color 0.18s,box-shadow 0.18s;
-    animation:fadeIn 0.3s ease;position:relative;aspect-ratio:2/3;display:flex;flex-direction:column;
+    animation:fadeIn 0.3s ease;position:relative;aspect-ratio:264/374;display:flex;flex-direction:column;
   }
   @keyframes fadeIn{from{opacity:0;transform:scale(0.96)}to{opacity:1;transform:scale(1)}}
-  .game-card:hover{transform:translateY(-4px) scale(1.02);border-color:var(--accent);box-shadow:0 8px 28px rgba(143,211,221,0.18);}
+  .game-card:hover{transform:translateY(-3px);border-color:#4a4a55;}
 
   /* Cover fills the tile */
-  .game-tile-cover{width:100%;flex:1;object-fit:cover;display:block;min-height:0;}
-  .game-tile-cover-ph{width:100%;flex:1;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:36px;min-height:0;}
+  .game-tile-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
+  .game-tile-cover-ph{position:absolute;inset:0;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:32px;padding-bottom:30%;}
 
   /* Title bar at bottom */
   .tile-release{font-size:10px;font-weight:700;letter-spacing:0.3px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -224,11 +243,14 @@
   .tile-release.rel-soon{color:#fb923c;}
   .tile-release.rel-future{color:var(--muted);}
   .tile-release.rel-unknown{color:var(--muted);opacity:0.7;}
-  .game-tile-footer{padding:8px 10px 7px;background:linear-gradient(0deg,rgba(14,14,17,0.98) 0%,rgba(14,14,17,0.85) 100%);flex-shrink:0;}
-  .game-tile-title{font-size:14px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--text);}
+  .game-tile-footer{position:absolute;left:0;right:0;bottom:0;padding:28px 9px 8px;background:linear-gradient(0deg,rgba(14,14,17,0.96) 0%,rgba(14,14,17,0.75) 55%,rgba(14,14,17,0) 100%);}
+  .game-tile-title{font-size:13px;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--text);}
 
   /* Status dot in top-right corner */
-  .game-tile-status{position:absolute;top:7px;right:7px;width:11px;height:11px;border-radius:50%;border:2px solid rgba(14,14,17,0.7);flex-shrink:0;}
+  .game-tile-label{position:absolute;top:6px;left:6px;height:20px;padding:0 7px;border-radius:10px;background:rgba(14,14,17,0.85);font-size:10px;font-weight:600;display:flex;align-items:center;}
+  .lbl-playing{color:#fdba74;} .lbl-backlog{color:#c4b5fd;} .lbl-beaten{color:#6ee7b7;} .lbl-wishlist{color:#cbd5e1;} .lbl-dropped{color:#fca5a5;}
+  .game-tile-badges{position:absolute;top:6px;right:6px;display:flex;gap:4px;}
+  .game-tile-badge{width:22px;height:22px;border-radius:11px;background:rgba(14,14,17,0.85);display:flex;align-items:center;justify-content:center;font-size:12px;line-height:1;}
   .game-tile-fav{position:absolute;top:5px;left:6px;font-size:15px;line-height:1;filter:drop-shadow(0 1px 3px rgba(0,0,0,0.9));pointer-events:none;}
   .sdot-playing{background:#fb923c;}
   .sdot-beaten{background:#10b981;}
@@ -263,8 +285,8 @@
   .icon-btn.danger:hover{color:var(--red);border-color:var(--red);}
 
   /* TAB COUNTS */
-  .tab-count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;font-size:11px;font-weight:700;background:rgba(0,0,0,0.2);color:inherit;margin-left:5px;opacity:0.8;}
-  .tab.active .tab-count{background:rgba(0,0,0,0.25);opacity:1;}
+  .tab-count{font-size:11px;font-weight:500;color:var(--muted);margin-left:5px;}
+
 
   /* FILTER BAR */
   .filter-bar{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
@@ -445,9 +467,21 @@
         <label class="menu-item" for="csvImportFile"><span>📋 Spieleliste aus CSV importieren</span></label>
         <input type="file" id="csvImportFile" accept=".csv,.txt" style="display:none;">
       </div>
-      <div class="menu-foot">powered by <span class="igdb-badge">IGDB</span> <span class="menu-version">v1.10.2</span></div>
+      <div class="menu-foot">powered by <span class="igdb-badge">IGDB</span> <span class="menu-version">v1.11.0</span></div>
     </div>
   </div>
+
+  <!-- STARTSEITE: gerade gespielt + Playlist -->
+  <section class="home" id="homeSections">
+    <div class="home-block" id="homePlaying">
+      <div class="home-h"><span>Gerade gespielt</span></div>
+      <div class="now-row" id="nowRow"></div>
+    </div>
+    <div class="home-block" id="homePlaylist">
+      <div class="home-h"><span>Playlist <b id="homePlCount"></b></span><button class="home-link" id="homeTnBtn">Turnier starten</button></div>
+      <div class="pl-strip" id="plStrip"></div>
+    </div>
+  </section>
 
   <div class="tabs">
     <button class="tab active" data-tab="all">Alle <span class="tab-count" id="tc-all">0</span></button>
@@ -1622,11 +1656,41 @@ function updateStats(){
   updateYearFilter();
 }
 
+function renderHome(){
+  const sec=document.getElementById('homeSections');
+  if(!sec)return;
+  const show=activeTab!=='playlist'&&!searchQuery;
+  sec.style.display=show?'':'none';
+  if(!show)return;
+  const cover=(g,cls)=>g.coverUrl
+    ?`<img class="${cls}" src="${esc(g.coverUrl)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=&quot;${cls}&quot;>🎮</div>'">`
+    :`<div class="${cls}">🎮</div>`;
+  const playing=games.filter(g=>g.status==='playing');
+  document.getElementById('homePlaying').style.display=playing.length?'':'none';
+  document.getElementById('nowRow').innerHTML=playing.map(g=>{
+    const meta=[(getPlatforms(g)||[]).slice(0,2).join(', '),g.genre].filter(Boolean).map(esc).join(' · ');
+    return`<button class="now-card" onclick="openDetail(${g.id})">${cover(g,'now-cover')}
+      <div class="now-body"><span class="now-label">Aktuell</span><div class="now-title">${g.isFavorite?'👑 ':''}${esc(g.title)}</div>
+      ${meta?`<div class="now-meta">${meta}</div>`:''}${g.notes?`<div class="now-notes">${esc(g.notes)}</div>`:''}</div></button>`;
+  }).join('');
+  const items=getPlaylistGames();
+  document.getElementById('homePlCount').textContent=`${items.length} / ${playlist.slots}`;
+  let strip='';
+  for(let i=0;i<playlist.slots;i++){
+    const g=items[i];
+    strip+=g
+      ?`<button class="pl-slot" onclick="openDetail(${g.id})" title="${i+1}. ${esc(g.title)}" aria-label="Platz ${i+1}: ${esc(g.title)}">${g.coverUrl?`<img src="${esc(g.coverUrl)}" alt="" loading="lazy">`:'🎮'}<span class="pl-slot-num">${i+1}</span></button>`
+      :`<button class="pl-slot pl-slot-empty" onclick="openPlaylistPick()" aria-label="Platz ${i+1}: Spiel hinzufügen">＋</button>`;
+  }
+  document.getElementById('plStrip').innerHTML=strip;
+}
+
 function render(){
   const list=document.getElementById('gameList'),empty=document.getElementById('emptyState');
   const playlistSection=document.getElementById('playlistSection');
   updateStats();
   updateLinkBadge();
+  renderHome();
   if(typeof updateBottomNav==='function')updateBottomNav();
 
   // PLAYLIST TAB → different view
@@ -1704,20 +1768,19 @@ function render(){
   const inPlaylist=id=>playlist.gameIds.includes(id);
 
   list.innerHTML=filtered.map(g=>{
-    const dot=statusDotClass[g.status]||'sdot-backlog';
     const coverHtml=g.coverUrl
       ?`<img class="game-tile-cover" src="${esc(g.coverUrl)}" loading="lazy" onerror="this.style.display='none';this.nextSibling.style.display='flex'"><div class="game-tile-cover-ph" style="display:none;">🎮</div>`
       :`<div class="game-tile-cover-ph">🎮</div>`;
-    const playlistBadge=inPlaylist(g.id)?'<div class="game-tile-playlist" title="In Playlist">🎯</div>':'';
-    const favBadge=g.isFavorite?`<div class="game-tile-fav" title="Lieblingsspiel"${inPlaylist(g.id)?' style="top:24px;"':''}>👑</div>`:'';
+    const badges=(inPlaylist(g.id)?'<span class="game-tile-badge" title="In der Playlist">🎯</span>':'')+(g.isFavorite?'<span class="game-tile-badge" title="Lieblingsspiel">👑</span>':'');
+    // Status-Etikett nur unter „Alle“ – in einem Status-Tab wäre es überall gleich
+    const label=activeTab==='all'?`<div class="game-tile-label lbl-${g.status}">${STATUS_LABELS[g.status]||''}</div>`:'';
     const relLine=g.status==='wishlist'
       ? `<div class="tile-release ${releaseBadgeClass(g)}">${esc(releaseBadgeText(g))}</div>`
       : '';
-    return`<div class="game-card" data-id="${g.id}" onclick="openDetail(${g.id})">
+    return`<div class="game-card" data-id="${g.id}" onclick="openDetail(${g.id})" title="${esc(g.title)} – ${STATUS_LABELS[g.status]||''}">
       ${coverHtml}
-      <div class="game-tile-status ${dot}" title="${STATUS_LABELS[g.status]||''}"></div>
-      ${playlistBadge}
-      ${favBadge}
+      ${label}
+      ${badges?`<div class="game-tile-badges">${badges}</div>`:''}
       <div class="game-tile-footer">
         <div class="game-tile-title">${esc(g.title)}</div>
         ${relLine}
@@ -2912,6 +2975,7 @@ function closeCloudModal(){document.getElementById('cloudModal').classList.add('
 function openMenu(){document.getElementById('menuModal').classList.remove('hidden');}
 function closeMenu(){document.getElementById('menuModal').classList.add('hidden');}
 document.getElementById('menuBtn').addEventListener('click',openMenu);
+document.getElementById('homeTnBtn').addEventListener('click',()=>openTournament());
 document.getElementById('menuClose').addEventListener('click',closeMenu);
 document.getElementById('menuModal').addEventListener('click',e=>{if(e.target.id==='menuModal')closeMenu();});
 document.getElementById('cloudBtn').addEventListener('click',openCloudModal);
@@ -3297,7 +3361,7 @@ window.addEventListener('online',()=>sync());
 // ─── PWA SERVICE WORKER ───────────────────────────────────────────────────
 // APP_VERSION: increment this number every time you upload a new version to GitHub.
 // This forces Firefox (and all browsers) to fetch the new sw.js and clear the old cache.
-const APP_VERSION = '1.10.2';
+const APP_VERSION = '1.11.0';
 
 if('serviceWorker' in navigator){
   window.addEventListener('load', async ()=>{
