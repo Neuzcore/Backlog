@@ -1,6 +1,6 @@
 // Neuzcores Gaming Backlog — Service Worker
 // Bump this version alongside APP_VERSION in game-backlog.html on every update
-const CACHE = 'gaming-backlog-v1.8.0';
+const CACHE = 'gaming-backlog-v1.8.1';
 const ASSETS = [
   './manifest.json',
   './icon-192.png',
@@ -40,11 +40,6 @@ self.addEventListener('fetch', e => {
 
   // Never cache API/data requests (Cloudflare Worker = Bibliothek, Playlist, IGDB-Suche)
   if (e.request.method !== 'GET' || url.includes('.workers.dev')) return;
-  if (url.includes('jsonbin.io') || url.includes('rawg.io') ||
-      url.includes('codetabs.com') || url.includes('allorigins.win') ||
-      url.includes('corsproxy.io') || url.includes('media.rawg.io')) {
-    return;
-  }
 
   // HTML: network-first, fall back to cache only if offline
   if (url.includes('game-backlog.html') || e.request.mode === 'navigate') {

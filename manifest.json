@@ -1,7 +1,7 @@
 {
   "name": "Neuzcores Gaming Backlog",
   "short_name": "Gaming Backlog",
-  "description": "Persönliche Videospiel-Backlog-Verwaltung mit RAWG-Datenbank und Cloud-Sync",
+  "description": "Persönliche Videospiel-Backlog-Verwaltung mit IGDB-Suche und Cloud-Sync",
   "start_url": "./game-backlog.html",
   "scope": "./",
   "display": "standalone",
